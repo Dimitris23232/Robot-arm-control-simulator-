@@ -1,3 +1,7 @@
+__pycache__/
+*.pyc
+.vscode/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -158,6 +162,7 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+.venv/
 
 # Conda environments
 conda-meta/
