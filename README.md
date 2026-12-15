@@ -1,6 +1,6 @@
 # 3D Robot Arm Control Simulator
 
-GIF_HERE![demo](docs/demo.gif)
+![demo](docs/demo.gif)
 
 A physics simulation of a 3-joint robot arm (base yaw, shoulder, elbow) in Python, built from scratch to compare three classic controllers: **PID**, **PD + gravity compensation** and **computed torque**. Move the target in 3D, switch controllers, add a hidden payload or kick the arm, and watch the tracking error and motor torques live.
 
@@ -25,7 +25,7 @@ A physics simulation of a 3-joint robot arm (base yaw, shoulder, elbow) in Pytho
 | PD + gravity | 1 kg | never | 123.9 mm |
 | Computed torque | 1 kg | never | 221.2 mm |
 
-STEP_PLOT_HERE![step response](docs/step_response.png)
+![step response](docs/step_response.png)
 
 **Tracking a tilted circle (0.63 m/s), RMS tip error**
 
@@ -35,7 +35,7 @@ STEP_PLOT_HERE![step response](docs/step_response.png)
 | PD + gravity | 13.2 cm | 3.2 cm | 14.0 cm |
 | Computed torque | 23.2 cm | **0.0 cm** | 25.2 cm |
 
-CIRCLE_PLOT_HERE![circle tracking](docs/circle_tracking.png)
+![circle tracking](docs/circle_tracking.png)
 
 ### What I found
 
