@@ -1,0 +1,19 @@
+| Controller | Payload (kg) | Settling time (2 cm) | Final error | RMS error |
+|---|---|---|---|---|
+| PID | 0 | 4.57 s | 15.5 mm | 64.4 cm |
+| PD + gravity | 0 | 1.35 s | 0.0 mm | 62.9 cm |
+| Computed torque | 0 | 1.44 s | 0.0 mm | 65.7 cm |
+| PID | 1 | 3.84 s | 10.0 mm | 77.2 cm |
+| PD + gravity | 1 | never | 123.9 mm | 74.8 cm |
+| Computed torque | 1 | never | 221.2 mm | 79.9 cm |
+
+### Circle tracking (4 s per lap)
+
+| Controller | Payload (kg) | RMS error | Max error |
+|---|---|---|---|
+| PID | 0 | 15.4 cm | 18.7 cm |
+| PD + gravity | 0 | 13.4 cm | 14.6 cm |
+| Computed torque | 0 | 23.5 cm | 23.8 cm |
+| PID | 1 | 21.8 cm | 28.9 cm |
+| PD + gravity | 1 | 20.2 cm | 27.6 cm |
+| Computed torque | 1 | 37.6 cm | 54.9 cm |
