@@ -13,5 +13,28 @@ def forward_kinematics(theta1, theta2, theta3, h=0.5, l1=1.0, l2=0.8):
     
     return shoulder, elbow, tip
 
+def inverse_kinematics(x, y, z, h=0.5, l1=1.0, l2=0.8):
+    # Step 1: base angle (top view)
+    theta1 = np.arctan2(y, x)
+
+    # Step 2: flatten to 2D
+    r = np.hypot(x, y)
+    s = z - h
+
+    # Step 3: elbow angle (law of cosines)
+    c3 = (r**2 + s**2 - l1**2 - l2**2) / (2 * l1 * l2)
+    if c3 < -1 or c3 > 1:
+        raise ValueError("Target is out of reach")
+    theta3 = np.arccos(c3)
+
+    # Step 4: shoulder angle
+    theta2 = np.arctan2(s, r) - np.arctan2(l2 * np.sin(theta3), l1 + l2 * np.cos(theta3))
+
+    return theta1, theta2, theta3
+
+
 if __name__ == "__main__":
-    print(forward_kinematics(np.pi/2,0,0))
+    angles = inverse_kinematics(1.0, 0.5, 1.2)
+    print("angles:", angles)
+    shoulder, elbow, tip = forward_kinematics(*angles)
+    print("tip:", tip)
