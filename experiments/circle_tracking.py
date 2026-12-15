@@ -8,14 +8,14 @@ from armsim.dynamics import H, L1, L2
 from armsim.controllers import PID, PDGravity, ComputedTorque
 
 DT = 0.001
-T_END = 12.0          # 3 laps
-T_MEASURE = 4.0       # skip the first lap, measure laps 2 and 3
-PERIOD = 4.0          # seconds per lap
+T_END = 12.0
+T_MEASURE = 4.0
+PERIOD = 4.0
 CENTER = np.array([1.0, 0.0, 1.0])
 RADIUS = 0.4
 TILT = np.radians(30)
-U = np.array([0.0, 1.0, 0.0])                          # circle axis 1 (sideways)
-V = np.array([-np.sin(TILT), 0.0, np.cos(TILT)])       # circle axis 2 (tilted up)
+U = np.array([0.0, 1.0, 0.0])
+V = np.array([-np.sin(TILT), 0.0, np.cos(TILT)])
 CONTROLLERS = {"PID": PID, "PD + gravity": PDGravity, "Computed torque": ComputedTorque}
 
 
@@ -24,18 +24,30 @@ def circle(t):
     return CENTER + RADIUS * (np.cos(phi) * U + np.sin(phi) * V)
 
 
+def joint_reference(t, h=1e-3):
+    # Joint angles, speeds and accelerations along the circle (finite differences)
+    q_prev = np.array(inverse_kinematics(*circle(t - h)))
+    q_now = np.array(inverse_kinematics(*circle(t)))
+    q_next = np.array(inverse_kinematics(*circle(t + h)))
+    qd = (q_next - q_prev) / (2 * h)
+    qdd = (q_next - 2 * q_now + q_prev) / h**2
+    return q_now, qd, qdd
+
+
 def tip_of(q):
     return forward_kinematics(*q, h=H, l1=L1, l2=L2)[2]
 
 
-def run(controller_class, payload):
+def run(controller_class, payload, feedforward):
     sim = Sim(controller_class())
     sim.payload = payload
-    sim.q = np.array(inverse_kinematics(*circle(0)))    # start on the circle, at rest
+    sim.q = joint_reference(0)[0]
     tips, errors = [], []
     for i in range(int(T_END / DT)):
-        if i % 10 == 0:                                  # move the target every 10 ms
-            sim.set_target(*circle(sim.t))
+        q_ref, qd_ref, qdd_ref = joint_reference(sim.t)
+        if not feedforward:
+            qd_ref, qdd_ref = np.zeros(3), np.zeros(3)
+        sim.set_reference(q_ref, qd_ref, qdd_ref)
         sim.step(DT)
         if i % 10 == 0 and sim.t >= T_MEASURE:
             tip = tip_of(sim.q)
@@ -46,25 +58,26 @@ def run(controller_class, payload):
 
 fig = plt.figure(figsize=(12, 5))
 rows = []
-for k, payload in enumerate([0.0, 1.0]):
+for k, ff in enumerate([False, True]):
     ax = fig.add_subplot(1, 2, k + 1, projection="3d")
     ref = np.array([circle(t) for t in np.linspace(0, PERIOD, 200)])
     ax.plot(ref[:, 0], ref[:, 1], ref[:, 2], "k--", label="target")
-    for name, cls in CONTROLLERS.items():
-        tips, e = run(cls, payload)
-        ax.plot(tips[:, 0], tips[:, 1], tips[:, 2], label=name)
-        rows.append((name, payload, np.sqrt(np.mean(e**2)) * 100, e.max() * 100))
-    ax.set_title(f"Payload {payload:.0f} kg")
+    for payload in [0.0, 1.0]:
+        for name, cls in CONTROLLERS.items():
+            tips, e = run(cls, payload, ff)
+            if payload == 0.0:
+                ax.plot(tips[:, 0], tips[:, 1], tips[:, 2], label=name)
+            rows.append((name, payload, ff, np.sqrt(np.mean(e**2)) * 100, e.max() * 100))
+            print(f"{name:16s} payload {payload:.0f} kg  feedforward {str(ff):5s}  "
+                  f"RMS {rows[-1][3]:5.1f} cm   max {rows[-1][4]:5.1f} cm")
+    ax.set_title("With feedforward" if ff else "Without feedforward")
     ax.set_xlabel("x"); ax.set_ylabel("y"); ax.set_zlabel("z")
 ax.legend()
 fig.tight_layout()
 fig.savefig("docs/circle_tracking.png", dpi=150)
 
-with open("docs/results.md", "a") as f:                  # "a" = add to the end
-    f.write("\n### Circle tracking (4 s per lap)\n\n")
-    f.write("| Controller | Payload (kg) | RMS error | Max error |\n|---|---|---|---|\n")
+with open("docs/results.md", "a") as f:
+    f.write("\n### Circle tracking with and without feedforward (4 s per lap)\n\n")
+    f.write("| Controller | Payload (kg) | Feedforward | RMS error | Max error |\n|---|---|---|---|---|\n")
     for r in rows:
-        f.write(f"| {r[0]} | {r[1]:.0f} | {r[2]:.1f} cm | {r[3]:.1f} cm |\n")
-
-for r in rows:
-    print(f"{r[0]:16s} payload {r[1]:.0f} kg   RMS {r[2]:5.1f} cm   max {r[3]:5.1f} cm")
+        f.write(f"| {r[0]} | {r[1]:.0f} | {'yes' if r[2] else 'no'} | {r[3]:.1f} cm | {r[4]:.1f} cm |\n")
