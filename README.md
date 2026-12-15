@@ -47,7 +47,7 @@ A physics simulation of a 3-joint robot arm (base yaw, shoulder, elbow) in Pytho
 ## Run it
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/Robot-arm-control-simulator-.git
+git clone https://github.com/dimitris23232/Robot-arm-control-simulator-.git
 cd Robot-arm-control-simulator-
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
